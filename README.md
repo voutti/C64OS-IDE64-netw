@@ -198,7 +198,6 @@ open port 6400 to the Internet.
 
 ## More information
 
-- [PROJECT_STATUS.md](PROJECT_STATUS.md): design, tests and known limits
 - [idesrv/src/README.md](idesrv/src/README.md): all ideserv options
 - [idesrv/src/NETWORK.md](idesrv/src/NETWORK.md): the protocol between C64 and PC
 

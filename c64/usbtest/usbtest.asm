@@ -425,14 +425,29 @@ rawstat  stx pad
          bne -
          jsr gettail
          bcs rsx
-         ldy #t_id_e-t_id-1
+         jsr chkid
+         bcs tailbad
+rsx      rts
+
+; C=0 if the reply is from ideserv, with or without its -I option
+chkid    ldy #t_id_e-t_id-1
 -        lda reply,y
          cmp t_id,y
-         bne tailbad
+         bne +
          dey
          bpl -
          clc
-rsx      rts
+         rts
++        ldy #t_id_e-t_id-1
+-        lda reply,y
+         cmp t_hid,y
+         bne +
+         dey
+         bpl -
+         clc
+         rts
++        sec
+         rts
 
 ; open the test file on server channel 14 (IDEDOS does not use it here)
 rawopen  lda #0
@@ -615,12 +630,8 @@ fdloop   lda #2
          bne -
 +        cpy #t_id_e-t_id
          bcc fdnext
-         ldy #t_id_e-t_id-1
--        lda reply,y
-         cmp t_id,y
-         bne fdnext
-         dey
-         bpl -
+         jsr chkid
+         bcs fdnext
          jsr fdclose
          clc
          rts
@@ -781,6 +792,7 @@ t_ide    .text "ide"
 t_ui     .text "ui"
 t_id     .text "73, ideserv"
 t_id_e
+t_hid    .text "00, ok,000,"    ;with -I, same length
 n_write  .text "@:netusbtest,s,w"
 n_write_e
 n_read   .text "netusbtest,s,r"
