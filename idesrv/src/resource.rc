@@ -1,0 +1,41 @@
+#include <windows.h>
+#include "resource.h"
+
+IDI_ICON ICON "pclink.ico"
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "resource.xml"
+
+IDD_MAIN DIALOGEX 50, 50, 170, 105
+STYLE DS_MODALFRAME | WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | DS_SHELLFONT
+EXSTYLE WS_EX_APPWINDOW
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+CAPTION "PCLink ideservd 0.35i 20250524"
+{
+    PUSHBUTTON      "&Close ideservd", IDC_EXIT, 105, 85, 60, 15, WS_TABSTOP
+    EDITTEXT        IDC_LOG, 0, 0, 170, 78, ES_MULTILINE | ES_LEFT | WS_VSCROLL | WS_VSCROLL | WS_TABSTOP | ES_AUTOHSCROLL
+    PUSHBUTTON      "&Hide the PCLink Window", IDC_HIDE, 5, 85, 95, 15, WS_TABSTOP
+}
+
+
+1 VERSIONINFO
+FILEVERSION     0,35,9,0
+PRODUCTVERSION  0,35,9,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904E4"
+    BEGIN
+      VALUE "CompanyName", "Singular Crew, The IDE64 project"
+      VALUE "FileDescription", "IDEDOS 0.9x PCLink file server"
+      VALUE "FileVersion", "0.35i"
+      VALUE "InternalName", "ideservd"
+      VALUE "LegalCopyright", "2025 (C) Kajtar Zsolt, Josef Soucek"
+      VALUE "OriginalFilename", "ideservd.exe"
+      VALUE "ProductName", "IDEservd"
+      VALUE "ProductVersion", "0.35i"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1252
+  END
+END
