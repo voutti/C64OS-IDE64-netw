@@ -67,6 +67,7 @@
 #include "petscii.h"
 #include "utf8.h"
 #include "timeout.h"
+#include "net.h"
 
 static Arguments arguments;
 
@@ -496,6 +497,42 @@ static Errorcode change_partition(partition_t partition) {
     return ER_PARTITION_SELECTED;
 }
 
+/* CMD style clock read: T-RA text, T-RB BCD, T-RD decimal. */
+static int read_clock(unsigned char format) {
+    static const char days[] = "SUN.MON.TUESWED.THURFRI.SAT.";
+    Buffer *buffer;
+    char text[80];
+    unsigned int i;
+    time_t now = time(NULL);
+    const struct tm *t = localtime(&now);
+    int hour, v[8];
+
+    if (t == NULL) return 1;
+    hour = t->tm_hour % 12;
+    if (hour == 0) hour = 12;
+    v[0] = t->tm_wday; v[1] = t->tm_year % 100; v[2] = t->tm_mon + 1; v[3] = t->tm_mday;
+    v[4] = hour; v[5] = t->tm_min; v[6] = t->tm_sec; v[7] = t->tm_hour >= 12;
+    buffer = buffers_get(15);
+    switch (format) {
+    case 'A':
+        sprintf(text, "%.4s %02d/%02d/%02d %02d:%02d:%02d %cM\r", days + v[0] * 4, v[2], v[3], v[1], v[4], v[5], v[6], v[7] ? 'P' : 'A');
+        buffer->size = (unsigned int)strlen(text);
+        memcpy(buffer->data, text, buffer->size);
+        break;
+    case 'B':
+    case 'D':
+        for (i = 0; i < 8; i++) buffer->data[i] = (unsigned char)(format == 'B' ? v[i] / 10 * 16 + v[i] % 10 : v[i]);
+        buffer->data[i++] = 13;
+        buffer->size = i;
+        break;
+    default:
+        return 1;
+    }
+    buffer->pointer = 0;
+    if (arguments.verbose) log_print("Command: Read clock");
+    return 0;
+}
+
 void commandchannel(const Petscii *s) {
     Errorcode status = ER_UNKNOWN_COMMAND;
     unsigned int nr = 0;
@@ -522,7 +559,7 @@ void commandchannel(const Petscii *s) {
         nr = part;
     } else if (s[0] == 'U' && ((s[1] & 0x0f) == 9 || (s[1] & 0x0f) == 10)) {
         if (arguments.verbose) log_print("Command: Identify device");
-        status = ER_DOS_VERSION;
+        status = arguments.no_identify ? ER_OK : ER_DOS_VERSION;
     } else if (s[0] == 'I') {
         if (arguments.verbose) log_print("Command: Initialize");
         status = ER_OK;
@@ -534,10 +571,12 @@ void commandchannel(const Petscii *s) {
         unsigned int i, j, k;
         j = s[5]; if (j > 50) j = 50;
         k = s[3];
-        for (i = 0; i < j; i++) buffer->data[i] = (unsigned char)"IDE64 CARTRIDGE "[k++ & 15];
+        for (i = 0; i < j; i++) buffer->data[i] = arguments.no_identify ? 0 : (unsigned char)"IDE64 CARTRIDGE "[k++ & 15];
         buffer->size = i;
         buffer->pointer = 0;
         if (arguments.verbose) log_printf("Command: Memory read $%04x %02x", s[3] | (s[4] << 8), s[5]);
+        return;
+    } else if (s[0] == 'T' && s[1] == '-' && s[2] == 'R' && read_clock(s[3]) == 0) {
         return;
     } else if (s[0] == 0) {
         return;
@@ -752,7 +791,12 @@ static void serve(const Driver *driver) {
         log_flush();
     start2:
         b = driver->wait(ec);
-        if (b < 0) return;
+        if (b < 0) {
+#ifndef __DJGPP__
+            net_close();
+#endif
+            return;
+        }
 
         if (b >= 0x80) {
             crc_first((unsigned char)b);
@@ -780,6 +824,13 @@ static void serve(const Driver *driver) {
         case 'W': b = writefile_compat(driver, flags2); ec = 0; break;
         case 0xC3:
         case 'C': b = closefile_compat(driver, flags2); ec = 0; break;
+#ifndef __DJGPP__
+        case 0xD8: /* needs a framed connection, so not for Ethernet */
+            if (driver->mode != M_ETHERNET) {
+                b = net_request(driver, flags2); ec = 0x5a; break;
+            }
+#endif
+            /* fall through */
         default: log_printf("Unknown command %02X", b);
         }
         if (b != 0) {
@@ -1006,6 +1057,9 @@ int main(int argc, char *argv[]) {
 #endif
     log_open(arguments.log);
     log_print("ideservd " VERSION);
+#ifndef __DJGPP__
+    net_log();
+#endif
 
     driver = get_driver(&arguments);
     if (driver == NULL) {

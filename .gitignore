@@ -1,0 +1,10 @@
+c64/usbtest/build/*.lst
+c64/test/out/
+c64/driver/build/
+idesrv/build/
+idesrv/build-win/
+c64/driver/build/*.lst
+c64/driver/build/car/
+__pycache__/
+c64/drvtest/build/
+c64/test/out-*/

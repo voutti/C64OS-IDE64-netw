@@ -47,7 +47,7 @@ static MMRESULT timer;
 static MMRESULT period = TIMERR_NOCANDO;
 #define RESOLUTION 100
 
-static void CALLBACK timeout_callback(UINT id, UINT msg, DWORD dw0, DWORD dw1, DWORD dw2) {
+static void CALLBACK timeout_callback(UINT id, UINT msg, DWORD_PTR dw0, DWORD_PTR dw1, DWORD_PTR dw2) {
     (void)id;
     (void)msg;
     (void)dw0;

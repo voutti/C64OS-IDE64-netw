@@ -17,7 +17,11 @@ General options
 ---------------
 
 * -b Fork into background. It'll release the terminal or hide the window.
+* -c {host[:port]} Allow the C64 to open network connections to this address. May
+  be given more than once. The port defaults to 6400. See below.
 * -C Always create comma style file types but accept dot style as well.
+* -I Don't tell the drive type to programs which ask for it (M-R and UI
+  commands). See "C64 OS" below.
 * -f Run in foreground and exit when device disappears.
 * -F Always create dot style file types but accept comma style as well.
 * -g {group} The group to be used. Needed for dropping permissions when running
@@ -74,6 +78,31 @@ C64 side what's going on. Anything unrecognized comes up as an underscore.
 
 Null characters are not accepted in filenames. Some reserved characters in
 filenames might be converted into the 0xF0xx range by cygwin on windows.
+
+Network connections
+-------------------
+
+With the '-c' option programs on the C64 can open a TCP connection through the
+PC, while file serving continues as usual. It works with every connection type
+except Ethernet, and is meant for the C64 OS network driver.
+
+Only the addresses given are reachable, everything else is refused. There's no
+network access at all without this option. Names are looked up once on startup.
+
+Example: ideservd -c 192.168.1.10:6400 -r /home/pclink
+
+The protocol is described in NETWORK.md.
+
+C64 OS
+------
+
+C64 OS keeps a command channel open to every drive it can identify. IDEDOS
+(seen with 20190819) then answers "70 NO CHANNEL" to every file opened on the
+hard disk, and C64 OS crashes while booting ("Drivers"). If this happens use the
+'-I' option: C64 OS then sees PCLink as an unknown drive and leaves it alone.
+Network connections and file access from BASIC work as before.
+
+The clock can be read with the T-RA, T-RB and T-RD commands, like on CMD drives.
 
 PCLink over USB
 ---------------

@@ -205,8 +205,12 @@ static Driver_errno refill(int to) {
             if (WSAGetLastError() != WSA_IO_PENDING) return DRIVER_EIO;
             n = WSAWaitForMultipleEvents(1, &overlapped.hEvent, TRUE, to != 0 ? (unsigned)to : WSA_INFINITE, TRUE);
             if (n == WSA_WAIT_TIMEOUT) {
-                timeout_expired = 1;
-                return DRIVER_EIO;
+                /* don't leave it pending, it'd take the data of the next one */
+                CancelIo((HANDLE)sock);
+                if (WSAGetOverlappedResult(sock, &overlapped, &n, TRUE, &f) == FALSE || n == 0) {
+                    timeout_expired = 1;
+                    return DRIVER_EIO;
+                }
             }
             if (n == WSA_WAIT_FAILED) return DRIVER_EIO;
             if (WSAGetOverlappedResult(sock, &overlapped, &n, FALSE, &f) == FALSE) return DRIVER_EIO;

@@ -1,3 +1,11 @@
+2026-12-26  C64OS-IDE64-netw project
+
+	* Network connections for the C64 over PCLink (--connect option, NETWORK.md)
+	* Clock can be read with T-RA, T-RB and T-RD
+	* Option to hide the drive type (--no-identify), needed for C64 OS
+	* Don't lose data after a timeout in VICE mode on win32
+	* Fixes for 64 bit win32 builds
+
 2025-05-24  Kajtar Zsolt  <soci@c64.rulez.org>
 
 	* Workaround for < and > in names on win32

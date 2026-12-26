@@ -27,7 +27,7 @@
 #include "nameconversion.h"
 
 #define VERSION2 "0.35I"
-#define VERSION VERSION2 " 20250524"
+#define VERSION VERSION2 " 20250524 +net1"
 
 typedef struct Arguments {
 #if defined _WIN32 || defined __CYGWIN__
@@ -44,6 +44,7 @@ typedef struct Arguments {
     int default_partition;
     Nameconversion nameconversion;
     int debug, verbose;
+    int no_identify;
     const char *root;
     const char *log;
     int hog;

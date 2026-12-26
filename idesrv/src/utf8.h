@@ -42,7 +42,7 @@ extern int utf8_rmdir(const char *);
 extern int utf8_unlink(const char *);
 extern int utf8_open(const char *, int, int);
 extern intptr_t utf8_findfirst(const char *, void *);
-extern int utf8_findnext(int intptr_t, void *);
+extern int utf8_findnext(intptr_t, void *);
 extern char *utf8_getcwd(void);
 #else
 #define utf8_mkdir(a) mkdir(a, 0777)
