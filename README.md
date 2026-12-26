@@ -1,4 +1,4 @@
-# C64 OS networking over IDE64 USB
+# C64 OS networking over IDE64 USB (Opus 5.6 used)
 
 A network driver for [C64 OS](https://c64os.com) that uses the USB port of the
 IDE64 cartridge. No WiFi modem or other network hardware is needed: the C64 goes
